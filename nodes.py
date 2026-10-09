@@ -63,6 +63,7 @@ class WeeLLMLoaderNode:
                 "unet_path": ("STRING", {"default": ""}),
                 "lora_weights": ("STRING", {"default": ""}),
                 "lora_scale": ("FLOAT", {"default": 1.0, "min": -10.0, "max": 10.0, "step": 0.05}),
+                "hf_token": ("STRING", {"default": "", "tooltip": "Optional Hugging Face token for private/gated models"}),
             }
         }
 
@@ -71,7 +72,7 @@ class WeeLLMLoaderNode:
     CATEGORY = "WeeLLM"
 
     def load_pipeline(self, model_path, task, dtype, vram_budget=4.0, ram_budget=4.0, 
-                      text_encoder_path="", transformer_path="", unet_path="", lora_weights="", lora_scale=1.0):
+                      text_encoder_path="", transformer_path="", unet_path="", lora_weights="", lora_scale=1.0, hf_token=""):
         torch_dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[dtype]
 
         if task == "text-to-image":
@@ -96,6 +97,8 @@ class WeeLLMLoaderNode:
         if lora_weights: 
             kwargs["lora_weights"] = lora_weights
             kwargs["lora_scale"] = lora_scale
+        if hf_token:
+            kwargs["token"] = hf_token
 
         pipe = PipelineClass.from_pretrained(model_path, **kwargs)
         return (pipe,)
